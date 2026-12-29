@@ -1,11 +1,15 @@
 name: Unit Tests
 on: push
 permissions: {}
+env:
+  # install the packages as published at the code's date (pip otherwise takes today's)
+  PIP_UPLOADED_PRIOR_TO: '2025-09-13T16:53:33Z'
 
 jobs:
   pytest:
     name: pytest
-    runs-on: ${{matrix.os}}
+    # ubuntu-latest at the code's date (it is now 26.04)
+    runs-on: ${{ fromJSON('{"ubuntu-latest":"ubuntu-24.04"}')[matrix.os] }}
     strategy:
       matrix:
         python-version: ['3.10', '3.13', 3.14.0-beta.3]
@@ -18,7 +22,8 @@ jobs:
     - name: Set up Python ${{ matrix.python-version }}
       uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065   # v5.6.0
       with:
-        python-version: ${{ matrix.python-version }}
+        # the patch release setup-python installed at the code's date (it now installs later ones)
+        python-version: ${{ fromJSON('{"3.10":"3.10.18","3.13":"3.13.7","3.14.0-beta.3":"3.14.0-beta.3"}')[matrix.python-version] }}
         cache: pip
     - name: Install dependencies
       run: |
@@ -72,19 +77,3 @@ jobs:
         paths: |
           .test_report_no_optionals_junit.xml
           .test_report_optionals_junit.xml
-
-    - name: Submit coverage
-      uses: codecov/codecov-action@fdcc8476540edceab3de004e990f80d881c6cc00    # v5.5.0
-      continue-on-error: true
-      with:
-        env_vars: OS,PYTHON
-        name: ${{ matrix.os }}-${{ matrix.python-version }}
-        fail_ci_if_error: true
-        token: ${{ secrets.CODECOV_TOKEN }}
-    - name: Upload test results to Codecov
-      uses: codecov/test-results-action@47f89e9acb64b76debcd5ea40642d25a4adced9f   # v1.1.1
-      if: ${{ !cancelled() }}
-      with:
-        files: 
-          .test_report_no_optionals_junit.xml,.test_report_optionals_junit.xml
-        token: ${{ secrets.CODECOV_TOKEN }}
