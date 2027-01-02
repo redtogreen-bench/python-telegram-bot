@@ -56,8 +56,6 @@ class NonchalantHttpxRequest(HTTPXRequest):
             )
         except RetryAfter as e:
             pytest.xfail(f"Not waiting for flood control: {e}")
-        except TimedOut as e:
-            pytest.xfail(f"Ignoring TimedOut error: {e}")
 
 
 class OfflineRequest(BaseRequest):
